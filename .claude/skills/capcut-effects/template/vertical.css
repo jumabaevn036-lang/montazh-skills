@@ -1,0 +1,7 @@
+/* Вертикаль 9:16 (1080×1920). Подключить в video.html ПОСЛЕ v3.css; рендер: W=1080 H=1920 node render.mjs … */
+html, body { width: 1080px; height: 1920px; }
+.shade { background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.4) 68%, rgba(0,0,0,.6)); }
+.rt { left: 80px; width: 920px; top: 1130px !important; }
+.tbl { left: 80px; width: 920px; }
+.rblk { left: 80px !important; width: 920px !important; top: 1130px !important; }
+.chart { top: auto; bottom: 0; width: 100%; height: 1080px; }
