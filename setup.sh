@@ -8,7 +8,7 @@ SUDO=""; [ "$(id -u)" != "0" ] && SUDO="sudo"
 
 # 1. ffmpeg, шрифты, утилиты
 $SUDO apt-get update -y
-$SUDO apt-get install -y ffmpeg wget unzip fonts-dejavu fonts-liberation
+$SUDO apt-get install -y ffmpeg wget unzip fonts-dejavu fonts-liberation libegl1 libgles2
 
 # 2. Google Chrome — все скиллы ищут его по пути /usr/bin/google-chrome
 if [ ! -x /usr/bin/google-chrome ]; then
@@ -19,7 +19,7 @@ if [ ! -x /usr/bin/google-chrome ]; then
 fi
 
 # 3. Python-пакеты: распознавание речи, лицо, картинки, скачивание с Google Drive
-PIP_PKGS="faster-whisper numpy soundfile pillow opencv-python-headless mediapipe sherpa-onnx gdown"
+PIP_PKGS="faster-whisper numpy soundfile pillow opencv-python-headless mediapipe sherpa-onnx gdown scipy rembg[cpu] kokoro-onnx"
 python3 -m pip install -q $PIP_PKGS || python3 -m pip install -q --break-system-packages $PIP_PKGS
 
 # 4. Node.js — нужен 20+
