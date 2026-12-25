@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:M;src:url(fonts/Montserrat.ttf);font-weight:100 900}@font-face{font-family:R;src:url(fonts/Rubik.ttf);font-weight:300 900}
+body{margin:0;width:1080px;height:1920px;position:relative;overflow:hidden;background:radial-gradient(130% 80% at 50% 20%,#0f4a34,#072a1d 60%,#04180f)}.b{position:absolute;overflow:hidden}.b img{position:absolute;transform-origin:0 0;left:0;top:0}.x{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.mint{display:inline-block;font:900 168px/1.15 R;letter-spacing:-4px;padding:.06em .08em;background:linear-gradient(180deg,#fff 34%,#b8ffd9 58%,#17c97a 88%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #1fe08c66)}
+#a{left:60px;top:540px;width:960px;height:960px;border-radius:36px;box-shadow:0 0 0 4px #a5ffd0,0 30px 70px #0009}#h{top:190px;font:700 56px/1.2 M;color:#d9ffec}
+#l{position:absolute;left:60px;right:60px;top:1545px;display:flex;flex-wrap:wrap;justify-content:center;gap:22px 48px;font:800 50px/1.2 M;color:#d9ffec;white-space:nowrap}.u{height:7px;margin-top:10px;border-radius:4px;background:#ffffff26}.u div{height:7px;border-radius:4px;background:#3dffa8}</style>
+<div class=b id=a><img id=im></div><div class=x id=h><span id=hs></span></div><div class=b id=big style="left:0;top:270px;width:1080px;height:230px"></div><div id=l></div><script>
+let C;const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),E=x=>1-Math.pow(1-cl(x),3),IO=x=>{x=cl(x);return x*x*(3-2*x)};
+window.init=c=>{C=c;for(const q of c.big){const d=document.createElement('div');d.className='x';d.style.top='12px';d.innerHTML='<span class=mint></span>';d.firstChild.textContent=q.text;$('big').append(d);const w=d.firstChild.offsetWidth;if(w>980){const z=Math.floor(168*980/w);d.firstChild.style.fontSize=z+'px';d.style.top=12+(168-z)*.58+'px'}}
+if(c.list.length>3)$('l').style.fontSize=c.list.length>5?'36px':'42px';for(const q of c.list){const d=document.createElement('div');d.innerHTML='<span></span><div class=u><div></div></div>';d.firstChild.textContent=q.text;$('l').append(d)}
+const r=$('l').getBoundingClientRect();return{listBottom:r.bottom}};
+window.go=async i=>{const t=i/30,m=$('im'),c=C.crop;m.src=`work/r/${i}.jpg`;await m.decode();m.style.transform=`translate(${480-c.cx*c.scale}px,${480-c.cy*c.scale}px) scale(${c.scale})`;
+let k=-1;C.small.forEach((q,j)=>{if(t>=q.t)k=j});const q=C.small[k],n=C.small[k+1];hs.textContent=q?q.text:'';hs.style.opacity=q?(q.t?cl((t-q.t)/.4):1)*(n?1-cl((t-n.t+.3)/.3):1):0;
+C.big.forEach((q,j)=>{const n=C.big[j+1]?C.big[j+1].t:1e9;$('big').children[j].style.transform=`translateY(${(1-E((t-q.t)/.5))*240-IO((t-n)/.4)*250}px)`});
+C.list.forEach((q,j)=>{const d=$('l').children[j];d.style.opacity=.35+.65*cl((t-q.t)/.3);d.querySelector('.u div').style.width=E((t-q.t)/.6)*100+'%'})}</script>
