@@ -1,0 +1,4 @@
+// node render.cjs <part> <parts> [everyNth]
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const[k,n,s]=process.argv.slice(2).map(Number);process.chdir(__dirname);const C=JSON.parse(fs.readFileSync('config.json'));const N=fs.readdirSync('work/r').length;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e.message);process.exitCode=1});await p.goto('file://'+__dirname+'/page.html');await p.evaluate(()=>Promise.all(['800 50px M','900 50px R'].map(f=>document.fonts.load(f,'Қа1'))));const r=await p.evaluate(([c,t])=>init(c,t),[C,JSON.parse(fs.readFileSync('work/track.json'))]);if(!k&&r.listBottom>1730)console.log('WARNING: list is too long, shorten the words');
+for(let i=k*(s||1);i<N;i+=n*(s||1)){await p.evaluate(i=>go(i),i);await p.screenshot({path:`work/o/${String(i).padStart(5,'0')}.jpg`,type:'jpeg',quality:96})}await b.close()})()
