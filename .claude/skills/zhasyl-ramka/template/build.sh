@@ -1,8 +1,9 @@
 #!/bin/bash
 # bash build.sh         full video
+# bash build.sh again   re-render after changing words only (keeps prepared frames)
 # bash build.sh sheet   quick contact sheet only (work/sheet.jpg)
 set -e; cd "$(dirname "$0")"; g(){ python3 -c "import json;c=json.load(open('config.json'));print($1)"; }
-python3 prep.py
+[ "$1" = again ] || ${PY:-python3} prep.py; rm -f work/o/*
 if [ "$1" = sheet ]; then node render.cjs 0 1 30; ffmpeg -v error -y -pattern_type glob -i 'work/o/*.jpg' -vf "scale=270:-1,tile=7x$(( ($(ls work/o | wc -l)+6)/7 ))" -frames:v 1 work/sheet.jpg; echo work/sheet.jpg; exit; fi
 python3 audio.py & for k in 0 1 2; do node render.cjs $k 3 & done; wait
 [ "$(ls work/o | wc -l)" = "$(ls work/r | wc -l)" ] || { echo "ERROR: some frames were not rendered"; exit 1; }

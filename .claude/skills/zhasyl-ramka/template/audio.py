@@ -17,10 +17,10 @@ def pop(at,f=420,g=.09):
     n=int(.09*sr);t=np.arange(n)/sr;add(o,at,np.sin(2*np.pi*np.cumsum(f*(1+.5*np.exp(-t/.012)))/sr)*np.exp(-t/.022)*np.minimum(1,t/.002)*g)
 
 f=lambda k:440*2**((k-69)/12)
-L={q['t'] for q in C['list']}
+L={q['t'] for g in C['lists'] for q in g['items']}
 for q in C['big']:
     if q['t'] in L: vuk(q['t']+.05,.35,.55);pop(q['t']+.13,360,.06)
-    else: vuk(q['t']+.1,.6,.5)
+    elif q['t']>.3: vuk(q['t']+.1,.6,.5)
 save('work/sfx.wav',np.repeat(o[:,None],2,1))
 bpm,CH=60,[(50,[57,62,66,69]),(47,[59,62,66,69])]
 m=np.zeros((N+sr*4,2));bt=60/bpm
