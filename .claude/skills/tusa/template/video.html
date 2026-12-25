@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- TUSA — движок: слова летят в глубине, камера плывёт одной кривой. План — в plan.js. Формат: ?f=9x16 или ?f=16x9 -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Int; src: url(a/Inter.ttf); font-weight: 100 900; }
+html, body { margin: 0; width: 100vw; height: 100vh; background: #020204; overflow: hidden; }
+#st { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 70% 50% at 50% 48%, #0a0c16 0%, #020204 75%); }
+.n { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
+.tx { font-family: Int; color: #F1DFBC; letter-spacing: -.055em; line-height: .92; text-align: center; text-shadow: 0 0 22px rgba(241,223,188,.55), 0 0 60px rgba(241,223,188,.22); }
+.big { font-weight: 700; } .sm { font-weight: 500; color: #CDBE9F; letter-spacing: -.04em; }
+.ln { display: block; position: relative; width: max-content; margin: 0 auto; }
+.sk { position: absolute; left: -3%; width: 106%; top: 52%; height: .09em; border-radius: .05em; background: #D97757; box-shadow: 0 0 30px #D97757; transform-origin: 0 50%; transform: scaleX(0); }
+.pill { display: flex; align-items: center; gap: 16px; padding: 14px 28px 14px 14px; border-radius: 40px; background: rgba(22,26,48,.85); box-shadow: 0 0 40px rgba(36,56,230,.35), inset 0 0 0 1.5px rgba(120,135,255,.25); font: 500 30px Int; color: #AEB6D8; letter-spacing: -.02em; }
+.pill i { width: 46px; height: 46px; border-radius: 50%; background: #2438E6; box-shadow: 0 0 26px #2438E6; display: block; }
+.pill i.o { background: #D97757; box-shadow: 0 0 26px #D97757; }
+.pill u { display: block; height: 10px; width: 190px; border-radius: 5px; background: rgba(174,182,216,.45); }
+.card { width: 300px; height: 533px; border-radius: 26px; overflow: hidden; box-shadow: 0 0 60px rgba(36,56,230,.45); }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.seats { display: grid; grid-template-columns: repeat(5, 46px); gap: 12px; }
+.seats b { height: 46px; box-sizing: border-box; border-radius: 10px; border: 2px solid rgba(160,175,220,.3); display: block; }
+.seats b.t { background: #F1DFBC; border-color: #F1DFBC; box-shadow: 0 0 22px rgba(241,223,188,.6); }
+.bar { height: 30px; border-radius: 7px; margin: 7px 0; opacity: .75; }
+.gr { border: 1.5px solid rgba(160,175,220,.16); } .gl { background: rgba(160,175,220,.2); width: 1.5px; height: 1600px; }
+.tk { font: 500 15px Int; color: rgba(160,175,220,.4); letter-spacing: .1em; }
+#bg { position: absolute; inset: 0; }
+.hz { position: absolute; width: 1700px; height: 1700px; border-radius: 50%; filter: blur(125px); left: 0; top: 0; }
+#h1 { background: radial-gradient(circle, rgba(36,56,230,.5), transparent 65%); } #h2 { background: radial-gradient(circle, rgba(217,119,87,.26), transparent 62%); }
+.orb { position: absolute; left: 0; top: 0; width: 70px; height: 46px; border-radius: 50%; background: radial-gradient(ellipse, #FFE9C4 0%, #F2A65A 45%, transparent 72%); filter: blur(9px); box-shadow: 0 0 90px 30px rgba(242,166,90,.35); }
+#strk { position: absolute; left: -200px; right: -200px; top: 0; height: 5px; background: linear-gradient(90deg, transparent, rgba(150,190,255,.75) 35%, rgba(255,235,200,.95) 50%, rgba(150,190,255,.75) 65%, transparent); filter: blur(5px); box-shadow: 0 0 60px 14px rgba(90,130,255,.3); }
+#swp { position: absolute; top: -300px; left: 0; width: 560px; height: 2600px; background: linear-gradient(90deg, transparent, rgba(120,150,255,.16) 45%, rgba(255,220,190,.12) 60%, transparent); filter: blur(40px); }
+#ht { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(0,0,0,.5) 1.2px, transparent 1.7px); background-size: 6px 6px; }
+#fl { position: absolute; inset: 0; opacity: 0; }
+#vg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 74% at 50% 49%, transparent 42%, rgba(0,0,0,.8) 100%); }
+</style></head><body>
+<div id="st"><div id="bg"><div class="hz" id="h1"></div><div class="hz" id="h2"></div><div id="strk"></div><div class="orb" id="o1"></div><div class="orb" id="o2"></div><div id="swp"></div></div></div><div id="fl"></div><div id="ht"></div><div id="vg"></div>
+<script src="plan.js"></script>
+<script>
+const WIDE = new URLSearchParams(location.search).get('f') === '16x9';
+/* maxW — предел ширины строки в пикселях экрана: Instagram режет края, поэтому в 9:16 текст не шире 820 из 1080 */
+const C = WIDE ? { W: 1920, H: 1080, cx: 960, cy: 540, dx: 340, dy: 330, big: 200, sm: 70, maxW: 1250, orb: 960 }
+               : { W: 1080, H: 1920, cx: 540, cy: 850, dx: 210, dy: 480, big: 150, sm: 62, maxW: 820, orb: 1330 };
+const P = window.PLAN, DUR = P.dur; window.DUR = DUR;
+const st = document.getElementById('st'), fl = document.getElementById('fl'), $ = id => document.getElementById(id);
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const eio = p => (p = cl(p)) < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const F = 1000, DZ = 770, Z0 = F / 1.18, RGB = { red: '150,20,30', blue: '30,50,220' };
+const els = [];
+function add(html, x, y, z, o = {}) { const e = document.createElement('div'); e.className = 'n'; e.innerHTML = html; st.appendChild(e); const it = Object.assign({ e, x, y, z, t0: -1 }, o); els.push(it); return it; }
+
+const N = P.scenes.map((s, i) => ({ ...s, t: s.L[0][2], x: i ? (i % 2 ? 1 : -1) * C.dx * (.75 + .25 * ((i * 7) % 3) / 2) : 0, y: i * C.dy, z: -i * DZ }));
+const pill = d => { const o = d.startsWith('o:'), tx = o ? d.slice(2) : d; return `<div class="pill"><i class="${o ? 'o' : ''}"></i>${tx || '<u></u>'}</div>`; };
+function deco(d) {
+  if (d === 'bars') return ['<div style="width:420px">' + [[300, '#2438E6', 0], [210, '#F1DFBC', 90], [340, '#2438E6', 40]].map(b => `<div class="bar" style="width:${b[0]}px;margin-left:${b[2]}px;background:${b[1]};box-shadow:0 0 24px ${b[1]}"></div>`).join('') + '</div>', 'below'];
+  if (d.startsWith('img:')) return [`<div class="card"><img src="${d.slice(4)}"></div>`, 'side'];
+  if (d.startsWith('seats:')) { const [a, b] = d.slice(6).split('/').map(Number); return ['<div class="seats">' + Array.from({ length: b }, (_, i) => `<b class="${i < a ? 't' : ''}"></b>`).join('') + '</div>', 'side']; }
+  return [pill(d), 'corner'];
+}
+function build() {
+  N.forEach((n, i) => {
+    const it = add('<div class="tx">' + n.L.map(l => `<span class="ln ${l[1]}" style="font-size:${C[l[1]]}px">${l[0]}${l[3] ? '<b class="sk"></b>' : ''}</span>`).join('') + '</div>', n.x, n.y, n.z, { node: n });
+    it.lines = [...it.e.querySelectorAll('.ln')]; it.sk = it.e.querySelector('.sk');
+    /* строка шире безопасной зоны → сама уменьшается, буквы не обрезаются */
+    it.lines.forEach(ln => { const w = ln.offsetWidth * 1.18; if (w > C.maxW) ln.style.fontSize = parseFloat(ln.style.fontSize) * C.maxW / w + 'px'; });
+    const w = it.e.offsetWidth, h = it.e.offsetHeight, last = n.L[n.L.length - 1][2];
+    (n.deco || []).forEach((d, k) => {
+      const [html, pos] = deco(d), m = n.deco.length, sg = (i + k) % 2 ? -1 : 1, e = add(html, 0, 0, n.z + 70, { t0: Math.max(n.t + .2, last - .1) }), ew = e.e.offsetWidth, eh = e.e.offsetHeight;
+      const side = (w + ew) / 2 + 70, low = (h + eh) / 2 + 72;
+      if (pos === 'side' && WIDE) { e.x = n.x + sg * side; e.y = n.y; }
+      else if (pos === 'corner') { e.x = n.x + sg * Math.min(w / 2, C.maxW * .3); e.y = n.y + (k % 2 ? -1 : 1) * low; }
+      else { e.x = n.x + (m > 1 ? (k % 2 ? 1 : -1) * (ew / 2 + 14) : 0); e.y = n.y + low; }
+    });
+  });
+  /* сетка, метки и пунктирная кривая в глубине */
+  const g = Math.ceil(N.length * 1.2) + 2, sx = WIDE ? 760 : 420;
+  for (let i = 0; i < g; i++) { const y = -500 + i * C.dy * .85, x = i % 2 ? sx : -sx; add(`<div class="gr" style="width:${300 + (i * 97) % 260}px;height:${220 + (i * 61) % 240}px"></div>`, x, y, -i * DZ * .85 + 500, { fix: .5 }); add(`<div class="tk">${455 + i * 37} JK / ${789 - i * 23} D</div>`, -x * .8, y + 260, -i * DZ * .85 + 300, { fix: .6 }); }
+  for (let i = 0; i < g * .7; i++) add('<div class="gl"></div>', -sx + (i * 260) % (sx * 2), i * C.dy, -i * 950 + 900, { fix: .7 });
+  for (let k = 0; k * 5 < N.length; k++) add('<svg width="900" height="3600" viewBox="0 0 900 3600" style="overflow:visible"><path d="M820,0 C 300,500 900,900 520,1500 S 120,2300 620,2900 S 500,3400 300,3600" fill="none" stroke="#E0913A" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" opacity=".8"/></svg>', k % 2 ? -sx * .8 : sx * .3, k * 5 * C.dy + 300, -2200 - k * 5 * DZ, { fix: .8 });
+}
+/* камера: одна непрерывная кривая через все блоки, у слова только притормаживает */
+const K = N.flatMap((n, i) => { const lt = Math.max(...n.L[n.L.length - 1].slice(2)), nx = i < N.length - 1 ? N[i + 1].t : DUR + 1, a = [{ t: n.t + .14, x: n.x, y: n.y, z: n.z }]; if (lt > n.t + .3) a.push({ t: lt + .22, x: n.x + 12, y: n.y + 18, z: n.z - 75 });
+  /* пауза в голосе: слово не улетает раньше времени, камера медленно дрейфует и уходит за 0,75 с до следующего */
+  const l = a[a.length - 1]; if (nx - .75 > l.t + .3) a.push({ t: nx - .75, x: l.x + 10, y: l.y + 12, z: l.z - 45 }); return a; });
+K.unshift({ t: K[0].t - 1.4, x: -60, y: -120, z: 420 }); { const l = K[K.length - 1]; K.push({ t: Math.max(DUR, l.t) + 1.5, x: l.x + 30, y: l.y + 50, z: l.z - 300 }); }
+const tan = (i, k) => i <= 0 || i >= K.length - 1 ? 0 : .55 * (K[i + 1][k] - K[i - 1][k]) / (K[i + 1].t - K[i - 1].t);
+function cam(t) {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
+  const a = K[i], b = K[i + 1], h = b.t - a.t, u = cl((t - a.t) / h), u2 = u * u, u3 = u2 * u, o = {};
+  for (const k of ['x', 'y', 'z']) o[k] = (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * h * tan(i, k) + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * h * tan(i + 1, k);
+  return { x: o.x + Math.sin(t * .9) * 14, y: o.y + Math.cos(t * .7) * 10, z: o.z - Z0 };
+}
+const FL = N.filter(n => n.flash).map(n => [n.t - .12, RGB[n.flash]]);
+/* звуки: робот на крупное слово, клик на тонкое, мягкая вспышка. Без райзеров и вжухов */
+window.SFX = []; let rb = 0;
+N.forEach(n => { n.L.forEach(l => SFX.push(l[1] === 'big' ? [l[2], 'data' + (rb++ % 3 + 1), .55] : [l[2], 'click', .1])); if (n.flash) SFX.push([Math.max(0, n.t - .35), 'flash', .16]); });
+function bgr(t) {
+  const { W, H } = C, py = C.orb + Math.sin(t * .5) * 40, px = C.cx + Math.sin(t * .37) * W * .08;
+  $('h1').style.transform = `translate(${W * .32 - 850 + Math.sin(t * .31) * 260}px, ${H * .28 - 850 + Math.cos(t * .23) * 240}px)`; $('h1').style.opacity = .55 + .25 * Math.sin(t * .8);
+  $('h2').style.transform = `translate(${W * .8 - 850 + Math.cos(t * .27) * 260}px, ${H * .8 - 850 + Math.sin(t * .33) * 260}px)`; $('h2').style.opacity = .6 + .3 * Math.cos(t * .6);
+  const pulse = .62 + .22 * Math.sin(t * 1.7) + .16 * Math.sin(t * 4.1), g = 54 + 16 * Math.sin(t * .6), sw = (t * .21) % 1;
+  $('strk').style.transform = `translateY(${py}px) scaleX(${.8 + .2 * Math.sin(t * .9)})`; $('strk').style.opacity = pulse * .7;
+  $('o1').style.transform = `translate(${px - g - 35}px, ${py - 22}px)`; $('o2').style.transform = `translate(${px + g - 35}px, ${py - 22}px)`; $('o1').style.opacity = $('o2').style.opacity = pulse;
+  $('swp').style.transform = `translateX(${-750 + sw * (W + 1450)}px) rotate(14deg)`; $('swp').style.opacity = Math.sin(sw * Math.PI);
+}
+window.render = t => {
+  const c = cam(t);
+  for (const it of els) {
+    const dz = it.z - c.z, e = it.e;
+    if (dz < 140) { e.style.display = 'none'; continue; }
+    const s = F / dz, px = C.cx + (it.x - c.x) * s, py = C.cy + (it.y - c.y) * s;
+    let op = cl((dz - 140) / 300) * cl(1.12 - (dz - F) / 3600), bl = Math.min(13, Math.abs(dz - F) / 190);
+    if (it.fix) op *= it.fix * cl(t / .5 + .2);
+    if (it.t0 >= 0) { const p = eio((t - it.t0 + .1) / .7); op *= p; bl += (1 - p) * 8; }
+    if (it.node) {
+      it.lines.forEach((ln, i) => { const p = eio((t - it.node.L[i][2] + .14) / .5); ln.style.opacity = p; ln.style.filter = p < 1 ? `blur(${(1 - p) * 16}px)` : ''; ln.style.transform = `translateY(${(1 - p) * 22}px)`; });
+      if (it.sk) it.sk.style.transform = `scaleX(${eio((t - it.node.L.find(l => l[3])[3]) / .45)})`;
+    }
+    if (!it.fix) op *= 1 - .75 * cl((dz - F - 120) / 520); /* прошлые слова уходят в глубину и не спорят с новым */
+    /* невидимое полностью убираем: иначе у Chrome кончается память слоёв и кадр темнеет к середине ролика */
+    if (op < .012) { e.style.display = 'none'; continue; }
+    e.style.display = 'block'; e.style.opacity = op; e.style.filter = bl > .3 ? `blur(${bl.toFixed(2)}px)` : '';
+    e.style.transform = `translate(${px}px,${py}px) scale(${s}) translate(-50%,-50%)`;
+  }
+  let f = 0, col = '0,0,0'; for (const [ft, fc] of FL) { const k = t - ft; if (k > -.3 && k < 1) { f = k < 0 ? eio((k + .3) / .3) : Math.pow(1 - k, 2.2); col = fc; } }
+  fl.style.opacity = f * .48; fl.style.background = `linear-gradient(100deg, rgba(${col},.9), rgba(${col},.35) 55%, rgba(255,160,200,.5))`; bgr(t);
+};
+window.READY = Promise.all([document.fonts.load('700 100px Int'), document.fonts.load('500 60px Int')]).then(() => { build(); return Promise.all([...document.images].map(i => i.decode())); }).then(() => render(0));
+</script></body></html>
