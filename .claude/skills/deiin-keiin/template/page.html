@@ -62,12 +62,12 @@ window.init=async(c,info,so)=>{C=c;I=info;solo=so;const H=C.head,warn=[],D=I.n/F
  for(const w of C.words||[]){const F=face(w.t+.15),e=mk('#behind','w '+(w.style=='outline'?'out':'sol'),w.text);const n=/^[\d\s%+.,]+$/.test(w.text);const s=fitW(e,w.size||(n?470:340),n?860:980);
   const W=e.offsetWidth;let x=cl(F.cx-W/2,50,1030-W);if(w.x!=null)x=w.x;let y=w.y??F.top+.25*s-.86*s;if(y<110&&w.y==null){y=110}
   if(F.top<230)warn.push(`"${w.text}": бас тым жоғары, сөзге орын аз`);if(W<F.w*1.7&&F.top-y<s*.45)warn.push(`"${w.text}": сөз қысқа, бас жауып қалуы мүмкін`);
-  e.style.left=x+'px';e.style.top=y+'px';add(e,w.t,w.end,(t,e)=>{const k=1-eo(t/.2);e.style.transform=`translateX(${-240*k}px) scaleX(${1+.5*k})`;let o=cl(t/.08);
+  e.style.left=x+'px';e.style.top=y+'px';if(w.shade)e.style.filter='',e.style.textShadow='0 4px 10px #000c,0 0 44px #000c';add(e,w.t,w.end,(t,e)=>{const k=1-eo(t/.2);e.style.transform=`translateX(${-240*k}px) scaleX(${1+.5*k})`;let o=cl(t/.08);
    if(w.style!='outline'&&t>.28&&t<.62)o=.3+.7*cl((t-.42)/.2);return{o,bx:55*k}});if(w.style!='outline')e.ray={x:x+W/2,y:y+s*.55,W,t:w.t};
-  if(w.pre){const p=mk('#behind','t',w.pre);p.style.left=x+12+'px';p.style.top=Math.max(60,y+s*.13-66)+'px';add(p,w.preT??w.t-.15,w.end,t=>({o:cl(t/.12)}))}
-  if(w.post){const p=mk('#behind','t',w.post);p.style.left=x+W-p.offsetWidth+'px';p.style.top=y+s*.92+'px';add(p,w.postT??w.t+.35,w.end,t=>({o:cl(t/.12)}))}}
- for(const g of C.caps||[]){const F=face(g.t),e=mk('#front','t');const y=g.y??Math.min(1290,F.bot+.62*F.w+60);let px=[];for(const[x,t]of g.words){const s=document.createElement('span');s.textContent=x;e.append(s);px.push([s,t])}
-  fitW(e,58,960);e.style.left=cl(F.cx-e.offsetWidth/2,50,1030-e.offsetWidth)+'px';e.style.top=y+'px';const cx=parseFloat(e.style.left)+e.offsetWidth/2;
+  if(w.pre){const p=mk('#behind','t',w.pre);p.style.fontWeight=w.shade?700:300;p.style.left=x+12+'px';p.style.top=Math.max(60,y+s*.13-66)+'px';add(p,w.preT??w.t-.15,w.end,t=>({o:cl(t/.12)}))}
+  if(w.post){const p=mk('#behind','t',w.post);p.style.fontWeight=w.shade?700:300;p.style.left=x+W-p.offsetWidth+'px';p.style.top=y+s*.92+'px';add(p,w.postT??w.t+.35,w.end,t=>({o:cl(t/.12)}))}}
+ for(const g of C.caps||[]){const F=face(g.t),e=mk('#front','t');if(g.bold)e.style.cssText='font-weight:800;letter-spacing:-3px;text-shadow:0 3px 8px #000,0 0 34px #000';const y=g.y??Math.min(1290,F.bot+.62*F.w+60);let px=[];for(const[x,t]of g.words){const s=document.createElement('span');s.textContent=x;e.append(s);px.push([s,t])}
+  fitW(e,g.size||(g.bold?96:58),960);e.style.left=cl(F.cx-e.offsetWidth/2,50,1030-e.offsetWidth)+'px';e.style.top=y+'px';const cx=parseFloat(e.style.left)+e.offsetWidth/2;
   add(e,g.t,g.end,(t,_,T)=>{px.forEach(([s,a])=>s.style.opacity=cl((T-a)/.1));return{o:1}});
   if(g.big){const q=mk('#front','w out',g.big[0]);q.style.webkitTextStrokeWidth='4px';fitW(q,190,800);q.style.left=cx-q.offsetWidth/2+'px';q.style.top=y+50+'px';add(q,g.big[1],g.end,t=>({o:cl(t/.1),by:14*(1-eo(t/.2))}))
    if(g.after){const r=mk('#front','t',g.after[0]);r.style.left=cx-r.offsetWidth/2+'px';r.style.top=y+230+'px';add(r,g.after[1],g.end,t=>({o:cl(t/.12)}))}}}

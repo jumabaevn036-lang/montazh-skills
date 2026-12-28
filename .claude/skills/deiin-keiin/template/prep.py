@@ -14,10 +14,10 @@ def extract():
         shutil.rmtree('media/' + d, ignore_errors=True); os.makedirs('media/' + d)
     # iPhone HDR (HLG/PQ) қарапайым түске келтіріледі, әйтпесе видео бозарып кетеді
     hdr = 'zscale=t=linear:npl=203,format=gbrpf32le,tonemap=mobius:param=0.6:desat=0,zscale=p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p,' if probe('v:0', 'color_transfer') in ('arib-std-b67', 'smpte2084') else ''
-    audio, n, wavs = bool(probe('a:0', 'index')), 0, []
-    for k, (a, b) in enumerate(C['cuts']):
-        cnt = round((b - a) * FPS); L = cnt / FPS
-        run('ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-i', C['video'], '-vf', f'{hdr}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}',
+    audio, n, wavs = bool(probe('a:0', 'index')), 0, []; joins = []
+    for k, (a, b, *sp) in enumerate(C['cuts']):  # үшінші сан — жылдамдық: 0.5 баяу
+        v = sp[0] if sp else 1; joins.append(n); cnt = round((b - a) / v * FPS); L = cnt / FPS
+        run('ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-i', C['video'], '-vf', f'setpts=(PTS-STARTPTS)/{v},{hdr}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}',
             '-frames:v', str(cnt), '-start_number', str(n), '-q:v', '2', 'media/raw/%05d.jpg')
         got = len(glob.glob('media/raw/*.jpg')) - n
         if got < cnt: print(f'назар аудар: {k + 1}-бөлік {got / FPS:.2f} с шықты, {L:.2f} с емес'); L = got / FPS
@@ -25,12 +25,13 @@ def extract():
         if audio:
             w = f'media/seg/{k}.wav'; wavs.append(w)
             run('ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-i', C['video'], '-map', '0:a:0', '-af',
-                f'aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{L},afade=t=in:d=0.01,afade=t=out:st={max(0, L - .012)}:d=0.012', w)
+                f'aresample=48000,atempo={max(.5, v)},aformat=channel_layouts=stereo,apad,atrim=0:{L},afade=t=in:d=0.01,afade=t=out:st={max(0, L - .012)}:d=0.012', w)
     if os.path.exists('media/voice.wav'): os.remove('media/voice.wav')
     if wavs:
         open('media/seg/l.txt', 'w').write(''.join(f"file '{os.path.basename(w)}'\n" for w in wavs))
         run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', 'media/seg/l.txt', '-c', 'copy', 'media/voice.wav')
     else: print('назар аудар: видеода дыбыс жоқ')
+    return joins
 
 def matte():
     """Адамды фоннан бөлу. RVM видеоға арналған, шеті дірілдемейді; жүктелмесе — mediapipe."""
@@ -72,7 +73,7 @@ def grade(i, im, m, gain):
     cv2.imwrite(f'media/after/{i:05d}.jpg', o, [1, 93])
     cv2.imwrite(f'media/cut/{i:05d}.webp', np.dstack([o, (m * 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 85])
 
-extract()
+joins = extract()
 A = sorted(glob.glob('media/raw/*.jpg')); N = len(A); seg = matte()
 det = cv2.FaceDetectorYN.create('models/face_detection_yunet_2023mar.onnx', '', (540, 960), .6)
 def shot_gain(i, end):  # бір план — бір жарық, жыпылықтамасын
@@ -84,7 +85,10 @@ def shot_gain(i, end):  # бір план — бір жарық, жыпылық�
             if c.size: L.append(c.mean() / 255)
     return float(np.clip(.50 / max(.05, np.median(L)), .95, 1.75)) if L else 1.1
 th = [cv2.imread(p, cv2.IMREAD_REDUCED_COLOR_8).astype(np.float32) for p in A]
-breaks = [0] + [i for i in range(1, N) if np.abs(th[i] - th[i - 1]).mean() > 28] + [N]
+df = np.array([0] + [np.abs(th[i] - th[i - 1]).mean() for i in range(1, N)])
+# нағыз склейка — жеке шың; камера жылдам бұрылғандағы қатар өзгерістер саналмайды
+hard = [i for i in range(1, N) if df[i] > 28 and df[i] > 2.5 * np.median(np.r_[df[max(1, i - 4):i], df[i + 1:i + 5]])]
+breaks = [0] + sorted({j for j in joins if 0 < j < N} | {i for i in hard if all(abs(i - j) > 3 for j in joins)}) + [N]
 gains = {a: shot_gain(a, b) for a, b in zip(breaks, breaks[1:])}
 faces, tops, jobs = {}, [], []
 with ThreadPoolExecutor(3) as ex:
